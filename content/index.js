@@ -652,6 +652,41 @@ jQuery(window.document).ready(async function() {
         .end()
     ;
 
+    for (let strPlace of ['Home', 'Suggestions', 'Subscriptions', 'Search', 'Channels', 'Playlists']) {
+        jQuery('#idHidewatched_' + strPlace)
+            .on('click', async function() {
+                await funcStorageset('extensions.Youwatch.Hidewatched.bool' + strPlace, await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(false));
+
+                jQuery(this)
+                    .find('i')
+                        .eq(0)
+                            .css({
+                                'display': await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(true) ? 'none' : 'block',
+                            })
+                        .end()
+                        .eq(1)
+                            .css({
+                                'display': await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(true) ? 'block' : 'none',
+                            })
+                        .end()
+                    .end()
+                ;
+            })
+            .find('i')
+                .eq(0)
+                    .css({
+                        'display': await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(true) ? 'none' : 'block',
+                    })
+                .end()
+                .eq(1)
+                    .css({
+                        'display': await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(true) ? 'block' : 'none',
+                    })
+                .end()
+            .end()
+        ;
+    }
+
     jQuery('#idSearch_Query')
         .on('keydown', function(objEvent) {
             if (objEvent.keyCode === 13) {
