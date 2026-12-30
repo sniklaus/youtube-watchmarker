@@ -351,6 +351,47 @@ let funcParsevideos = function(strText, boolProgress) {
 
 // ##########################################################
 
+let strHidewatched = { // where watched videos can be hidden, mixes and playlists have a collection thumbnail and are kept - https://github.com/sniklaus/youtube-watchmarker/issues/61
+    'Home': [
+        'ytd-browse[page-subtype="home"] ytd-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        '[tab-identifier="FEwhat_to_watch"] ytm-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+    ],
+    'Suggestions': [
+        'ytd-watch-next-secondary-results-renderer yt-lockup-view-model:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytd-watch-next-secondary-results-renderer ytd-compact-video-renderer:has(.youwatch-mark)',
+        'ytd-watch-next-secondary-results-renderer ytm-shorts-lockup-view-model-v2:has(.youwatch-mark)',
+        'ytm-item-section-renderer[section-identifier="related-items"] ytm-video-with-context-renderer:has(.youwatch-mark)',
+    ],
+    'Subscriptions': [
+        'ytd-browse[page-subtype="subscriptions"] ytd-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytd-browse[page-subtype="subscriptions"] ytd-video-renderer:has(.youwatch-mark)',
+        '[tab-identifier="FEsubscriptions"] ytm-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        '[tab-identifier="FEsubscriptions"] ytm-video-with-context-renderer:has(.youwatch-mark)',
+    ],
+    'Search': [
+        'ytd-search ytd-video-renderer:has(.youwatch-mark)',
+        'ytd-search yt-lockup-view-model:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytd-search ytm-shorts-lockup-view-model-v2:has(.youwatch-mark)',
+        'ytm-search ytm-video-with-context-renderer:has(.youwatch-mark)',
+        'ytm-search ytm-shorts-lockup-view-model:has(.youwatch-mark)',
+    ],
+    'Channels': [
+        'ytd-browse[page-subtype="channels"] ytd-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytd-browse[page-subtype="channels"] yt-lockup-view-model:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytd-browse[page-subtype="channels"] ytm-shorts-lockup-view-model-v2:has(.youwatch-mark)',
+        'ytm-browse:has([is-channel="true"]) ytm-rich-item-renderer:has(.youwatch-mark):not(:has(yt-collection-thumbnail-view-model))',
+        'ytm-browse:has([is-channel="true"]) ytm-compact-video-renderer:has(.youwatch-mark)',
+        'ytm-browse:has([is-channel="true"]) ytm-shorts-lockup-view-model:has(.youwatch-mark)',
+    ],
+    'Playlists': [
+        'ytd-browse[page-subtype="playlist"] yt-lockup-view-model:has(.youwatch-mark)',
+        'ytd-browse[page-subtype="playlist"] ytd-playlist-video-renderer:has(.youwatch-mark)',
+        'ytd-playlist-panel-video-renderer:not([selected]):has(.youwatch-mark)',
+        'ytm-browse [tab-identifier="PL"] yt-lockup-view-model:has(.youwatch-mark)',
+        'ytm-playlist-panel-video-renderer:not([aria-selected="true"]):has(.youwatch-mark)',
+    ],
+};
+
 let Database = {
     objDatabase: null,
 
@@ -1155,6 +1196,16 @@ let Search = {
         await funcStorageset('extensions.Youwatch.Stylesheet.strHideprogress', 'yt-thumbnail-overlay-progress-bar-view-model, ytd-thumbnail-overlay-resume-playback-renderer, ytm-thumbnail-overlay-resume-playback-renderer { display:none !important; }');
     }
 
+    for (let strPlace in strHidewatched) {
+        if (await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === null) {
+            await funcStorageset('extensions.Youwatch.Hidewatched.bool' + strPlace, false);
+        }
+
+        if ((await funcStorageget('extensions.Youwatch.Stylesheet.strHide' + strPlace.toLowerCase()) === null) || ((await funcStorageget('extensions.Youwatch.Stylesheet.strHide' + strPlace.toLowerCase())).indexOf('do not modify') === -1)) {
+            await funcStorageset('extensions.Youwatch.Stylesheet.strHide' + strPlace.toLowerCase(), strHidewatched[strPlace].join(', ') + ' { display:none !important; }');
+        }
+    }
+
     await Database.init();
     await History.init();
     await Youtube.init();
@@ -1286,6 +1337,15 @@ let Search = {
                 target: { tabId: objTab.id },
                 css: await funcStorageget('extensions.Youwatch.Stylesheet.strHideprogress'),
             });
+        }
+
+        for (let strPlace in strHidewatched) {
+            if (await funcStorageget('extensions.Youwatch.Hidewatched.bool' + strPlace) === String(true)) {
+                chrome.scripting.insertCSS({
+                    target: { tabId: objTab.id },
+                    css: await funcStorageget('extensions.Youwatch.Stylesheet.strHide' + strPlace.toLowerCase()),
+                });
+            }
         }
     });
 
