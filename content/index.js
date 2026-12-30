@@ -652,6 +652,39 @@ jQuery(window.document).ready(async function() {
         .end()
     ;
 
+    jQuery('#idVisualization_Keephover')
+        .on('click', async function() {
+            await funcStorageset('extensions.Youwatch.Visualization.boolKeephover', await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === String(false));
+
+            jQuery(this)
+                .find('i')
+                    .eq(0)
+                        .css({
+                            'display': await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === String(true) ? 'none' : 'block',
+                        })
+                    .end()
+                    .eq(1)
+                        .css({
+                            'display': await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === String(true) ? 'block' : 'none',
+                        })
+                    .end()
+                .end()
+            ;
+        })
+        .find('i')
+            .eq(0)
+                .css({
+                    'display': await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === String(true) ? 'none' : 'block',
+                })
+            .end()
+            .eq(1)
+                .css({
+                    'display': await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === String(true) ? 'block' : 'none',
+                })
+            .end()
+        .end()
+    ;
+
     jQuery('#idSearch_Query')
         .on('keydown', function(objEvent) {
             if (objEvent.keyCode === 13) {

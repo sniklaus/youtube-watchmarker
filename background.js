@@ -1135,12 +1135,16 @@ let Search = {
         await funcStorageset('extensions.Youwatch.Visualization.boolHideprogress', true);
     }
 
+    if (await funcStorageget('extensions.Youwatch.Visualization.boolKeephover') === null) {
+        await funcStorageset('extensions.Youwatch.Visualization.boolKeephover', false);
+    }
+
     if ((await funcStorageget('extensions.Youwatch.Stylesheet.strFadeout') === null) || ((await funcStorageget('extensions.Youwatch.Stylesheet.strFadeout')).indexOf('do not modify') === -1)) {
-        await funcStorageset('extensions.Youwatch.Stylesheet.strFadeout', '.youwatch-mark img.ytCoreImageHost, .youwatch-mark .ytp-videowall-still-image { opacity:0.3; }');
+        await funcStorageset('extensions.Youwatch.Stylesheet.strFadeout', '.youwatch-mark img.ytCoreImageHost, .youwatch-mark .ytp-videowall-still-image, .youwatch-mark .ytdVideoPreviewPlayerContainer { opacity:0.3; } .youwatch-mark .ytdVideoPreviewPlayerContainerWrapper { background-color:var(--yt-sys-color-baseline--base-background, #FFFFFF); }');
     }
 
     if ((await funcStorageget('extensions.Youwatch.Stylesheet.strGrayout') === null) || ((await funcStorageget('extensions.Youwatch.Stylesheet.strGrayout')).indexOf('do not modify') === -1)) {
-        await funcStorageset('extensions.Youwatch.Stylesheet.strGrayout', '.youwatch-mark img.ytCoreImageHost, .youwatch-mark .ytp-videowall-still-image { filter:grayscale(1.0); }');
+        await funcStorageset('extensions.Youwatch.Stylesheet.strGrayout', '.youwatch-mark img.ytCoreImageHost, .youwatch-mark .ytp-videowall-still-image, .youwatch-mark .ytdVideoPreviewPlayerContainer { filter:grayscale(1.0); }');
     }
 
     if ((await funcStorageget('extensions.Youwatch.Stylesheet.strShowbadge') === null) || ((await funcStorageget('extensions.Youwatch.Stylesheet.strShowbadge')).indexOf('do not modify') === -1)) {
