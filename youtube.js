@@ -3,6 +3,11 @@
 let strLastchange = null;
 let intWatchdate = {};
 let objObservers = new WeakMap();
+let boolKeephover = false;
+
+chrome.storage.local.get('extensions.Youwatch.Visualization.boolKeephover').then(function(objValue) {
+    boolKeephover = objValue['extensions.Youwatch.Visualization.boolKeephover'] === String(true);
+});
 
 // ##########################################################
 
@@ -17,7 +22,10 @@ let videos = function(strIdent) {
         'a.ytp-ce-covering-overlay[href*="/watch?v=' + strIdent + '"]', // overlays
         'a.media-item-thumbnail-container[href*="/watch?v=' + strIdent + '"]', // mobile
         'a.YtmCompactMediaItemImage[href*="/watch?v=' + strIdent + '"]', // mobile
-    ]).join(', ')));
+    ]).concat(boolKeephover === true ? [
+        'a.ytdVideoPreviewMediaContainerLink[href*="/watch?v=' + strIdent + '"]', // preview player that covers the thumbnail on hover - https://github.com/sniklaus/youtube-watchmarker/issues/198
+        'a.ytdVideoPreviewMediaContainerLink[href*="/shorts/' + strIdent + '"]', // preview player that covers the thumbnail on hover - https://github.com/sniklaus/youtube-watchmarker/issues/198
+    ] : []).join(', ')));
 };
 
 let refresh = async function() {
@@ -30,6 +38,10 @@ let refresh = async function() {
         mark(objVideo, strIdent);
 
         observe(objVideo);
+
+        if (objVideo.classList.contains('ytdVideoPreviewMediaContainerLink') === true) {
+            continue; // the thumbnail underneath already takes care of the lookup, and there is no title nearby that belongs to the preview
+        }
 
         if (intWatchdate.hasOwnProperty(strIdent) === true) {
             continue;
@@ -89,6 +101,9 @@ let observe = function(objVideo) {
     }
 
     let objObserver = new MutationObserver(function() {
+        objVideo.classList.remove('youwatch-mark'); // the element may now show a different video, so do not keep the previous date
+        objVideo.removeAttribute('watchdate');
+
         mark(objVideo, objVideo.href.split('&')[0].slice(-11));
     });
 
